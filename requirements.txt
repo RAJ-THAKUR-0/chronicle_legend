@@ -5,7 +5,7 @@
 python-telegram-bot==21.5
 
 # Async PostgreSQL Driver
-asyncpg==0.29.0
+asyncpg==0.30.0
 
 # Task Scheduling (boss auto-spawn)
 APScheduler==3.10.4
