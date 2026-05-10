@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chronicle Legends — Dev Bible</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --obsidian:   #0a0a0f;
+    --void:       #050508;
+    --gold:       #c9a84c;
+    --gold-bright:#f0d080;
+    --gold-dim:   #7a6030;
+    --ember:      #e05c20;
+    --ember-dim:  #7a3010;
+    --teal:       #2ab8a0;
+    --teal-dim:   #145a50;
+    --slate:      #1a1a2e;
+    --slate-mid:  #12121f;
+    --text:       #d4c9a8;
+    --text-dim:   #7a7060;
+    --border:     #2a2820;
+    --border-gold:#3a3020;
+    --hp-red:     #c0392b;
+    --mp-blue:    #2980b9;
+    --xp-green:   #27ae60;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--void);
+    color: var(--text);
+    font-family: 'Crimson Pro', Georgia, serif;
+    font-size: 17px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── ANIMATED BACKGROUND ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(201,168,76,0.04) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 80% 90%, rgba(42,184,160,0.03) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(224,92,32,0.02) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  /* ── STAR PARTICLES ── */
+  .stars {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    overflow: hidden;
+  }
+  .star {
+    position: absolute;
+    width: 1px; height: 1px;
+    background: var(--gold);
+    border-radius: 50%;
+    animation: twinkle var(--d, 4s) var(--delay, 0s) infinite;
+    opacity: 0;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; transform: scale(1); }
+    50%       { opacity: var(--op, 0.4); transform: scale(var(--sc, 1.5)); }
+  }
+
+  /* ── LAYOUT ── */
+  .wrapper { position: relative; z-index: 1; }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 4rem 2rem;
+    position: relative;
+    border-bottom: 1px solid var(--border-gold);
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute; bottom: 0; left: 10%; right: 10%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-dim), var(--gold), var(--gold-dim), transparent);
+  }
+
+  .rune-circle {
+    width: 220px; height: 220px;
+    border: 1px solid var(--gold-dim);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 2.5rem;
+    position: relative;
+    animation: rotate-slow 30s linear infinite;
+  }
+  .rune-circle::before {
+    content: '';
+    position: absolute; inset: 12px;
+    border: 1px solid var(--ember-dim);
+    border-radius: 50%;
+    animation: rotate-slow 20s linear infinite reverse;
+  }
+  .rune-circle::after {
+    content: '';
+    position: absolute; inset: 24px;
+    border: 1px dashed var(--teal-dim);
+    border-radius: 50%;
+    animation: rotate-slow 15s linear infinite;
+  }
+  @keyframes rotate-slow { to { transform: rotate(360deg); } }
+
+  .rune-inner {
+    font-size: 4rem; z-index: 1;
+    filter: drop-shadow(0 0 20px rgba(201,168,76,0.6));
+    animation: pulse-glow 3s ease-in-out infinite;
+  }
+  @keyframes pulse-glow {
+    0%, 100% { filter: drop-shadow(0 0 20px rgba(201,168,76,0.4)); }
+    50%       { filter: drop-shadow(0 0 40px rgba(201,168,76,0.9)); }
+  }
+
+  .hero-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(2.2rem, 6vw, 4.5rem);
+    font-weight: 900;
+    color: var(--gold);
+    letter-spacing: 0.08em;
+    text-shadow:
+      0 0 60px rgba(201,168,76,0.4),
+      0 2px 4px rgba(0,0,0,0.8);
+    line-height: 1.1;
+    animation: fade-in-up 1s ease both;
+  }
+
+  .hero-subtitle {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(0.8rem, 2vw, 1.1rem);
+    color: var(--gold-dim);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-top: 0.5rem;
+    animation: fade-in-up 1s 0.2s ease both;
+  }
+
+  .hero-desc {
+    max-width: 650px; margin: 2rem auto 0;
+    color: var(--text-dim);
+    font-style: italic;
+    font-size: 1.05rem;
+    animation: fade-in-up 1s 0.4s ease both;
+  }
+
+  @keyframes fade-in-up {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .badge-row {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    justify-content: center; margin-top: 2.5rem;
+    animation: fade-in-up 1s 0.6s ease both;
+  }
+
+  .badge {
+    padding: 0.3rem 1rem;
+    border: 1px solid var(--border-gold);
+    background: rgba(201,168,76,0.06);
+    color: var(--gold-dim);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    border-radius: 2px;
+    transition: all 0.3s;
+  }
+  .badge:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(201,168,76,0.12);
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(5,5,8,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-gold);
+    padding: 0 2rem;
+    display: flex; gap: 0; overflow-x: auto;
+    scrollbar-width: none;
+  }
+  nav::-webkit-scrollbar { display: none; }
+
+  .nav-btn {
+    padding: 1rem 1.4rem;
+    color: var(--text-dim);
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    border: none; background: none;
+    border-bottom: 2px solid transparent;
+    transition: all 0.25s;
+    white-space: nowrap;
+  }
+  .nav-btn:hover { color: var(--gold-dim); }
+  .nav-btn.active {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+  }
+
+  /* ── MAIN CONTENT ── */
+  main { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem 6rem; }
+
+  .section {
+    display: none; padding-top: 3rem;
+    animation: section-in 0.4s ease both;
+  }
+  .section.active { display: block; }
+  @keyframes section-in {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SECTION HEADER ── */
+  .section-header {
+    display: flex; align-items: center; gap: 1.2rem;
+    margin-bottom: 2.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-gold);
+  }
+  .section-icon { font-size: 2rem; }
+  .section-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.6rem;
+    color: var(--gold);
+    font-weight: 700;
+  }
+  .section-desc { color: var(--text-dim); font-style: italic; font-size: 0.95rem; }
+
+  /* ── CARDS ── */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.2rem; margin-bottom: 2rem; }
+  .card {
+    background: var(--slate-mid);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.4rem;
+    transition: border-color 0.25s, transform 0.25s;
+    position: relative; overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--card-accent, var(--gold-dim)), transparent);
+  }
+  .card:hover { border-color: var(--gold-dim); transform: translateY(-2px); }
+
+  .card-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1rem; color: var(--gold); margin-bottom: 0.5rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .card-body { color: var(--text-dim); font-size: 0.93rem; line-height: 1.6; }
+  .card-tag {
+    display: inline-block; margin-top: 0.8rem;
+    padding: 0.15rem 0.6rem;
+    border: 1px solid var(--border-gold);
+    color: var(--gold-dim);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+  }
+
+  /* ── RACE CARDS ── */
+  .race-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
+  .race-card {
+    background: var(--slate-mid);
+    border: 1px solid var(--border);
+    border-radius: 4px; padding: 1.2rem;
+    cursor: pointer; transition: all 0.25s;
+    position: relative;
+  }
+  .race-card.selected, .race-card:hover { border-color: var(--gold); }
+  .race-card.selected { background: rgba(201,168,76,0.05); }
+
+  .race-icon { font-size: 2.5rem; text-align: center; margin-bottom: 0.5rem; }
+  .race-name {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.95rem; color: var(--gold); text-align: center;
+    margin-bottom: 0.5rem;
+  }
+  .race-stats { display: flex; flex-wrap: wrap; gap: 0.3rem; justify-content: center; }
+  .stat-chip {
+    padding: 0.1rem 0.45rem;
+    border-radius: 2px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+  }
+  .stat-pos { background: rgba(39,174,96,0.15); color: #6fcf97; border: 1px solid rgba(39,174,96,0.3); }
+  .stat-neg { background: rgba(192,57,43,0.15); color: #e07070; border: 1px solid rgba(192,57,43,0.3); }
+
+  .race-detail {
+    margin-top: 1.5rem;
+    padding: 1.5rem;
+    background: var(--slate-mid);
+    border: 1px solid var(--border-gold);
+    border-radius: 4px;
+    display: none;
+    animation: section-in 0.3s ease;
+  }
+  .race-detail.visible { display: block; }
+
+  /* ── CURRENCY DEMO ── */
+  .currency-demo {
+    background: var(--slate-mid);
+    border: 1px solid var(--border-gold);
+    border-radius: 4px; padding: 2rem;
+    margin-bottom: 2rem;
+  }
+  .currency-input {
+    display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+  .currency-input input {
+    flex: 1; min-width: 200px;
+    background: var(--obsidian);
+    border: 1px solid var(--border-gold);
+    color: var(--gold);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1rem; padding: 0.6rem 1rem;
+    outline: none; border-radius: 2px;
+    transition: border-color 0.2s;
+  }
+  .currency-input input:focus { border-color: var(--gold); }
+  .currency-input input::placeholder { color: var(--text-dim); }
+
+  .btn {
+    padding: 0.6rem 1.5rem;
+    background: rgba(201,168,76,0.1);
+    border: 1px solid var(--gold-dim);
+    color: var(--gold);
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.75rem; letter-spacing: 0.08em;
+    cursor: pointer; border-radius: 2px;
+    transition: all 0.2s;
+  }
+  .btn:hover { background: rgba(201,168,76,0.2); border-color: var(--gold); }
+  .btn-ember {
+    border-color: var(--ember-dim); color: var(--ember);
+    background: rgba(224,92,32,0.08);
+  }
+  .btn-ember:hover { background: rgba(224,92,32,0.18); border-color: var(--ember); }
+
+  .currency-result {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.9rem; padding: 1rem;
+    background: var(--obsidian); border: 1px solid var(--border);
+    border-radius: 2px; white-space: pre; overflow-x: auto;
+    color: var(--gold-bright);
+    line-height: 1.8;
+  }
+
+  .denom-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; margin-top: 1.5rem; }
+  .denom-box {
+    text-align: center; padding: 1rem 0.5rem;
+    border: 1px solid var(--border);
+    background: var(--obsidian); border-radius: 2px;
+  }
+  .denom-icon { font-size: 1.5rem; }
+  .denom-name { font-family: 'Cinzel Decorative', serif; font-size: 0.65rem; color: var(--gold-dim); margin: 0.3rem 0; }
+  .denom-val { font-family: 'Share Tech Mono', monospace; font-size: 0.7rem; color: var(--text-dim); }
+
+  /* ── STATUS BAR DEMO ── */
+  .status-demo {
+    background: var(--obsidian);
+    border: 1px solid var(--border-gold);
+    border-radius: 4px; padding: 1.5rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.85rem; margin-bottom: 1.5rem;
+  }
+  .bar-row { display: flex; align-items: center; gap: 0.8rem; margin: 0.4rem 0; }
+  .bar-track {
+    flex: 1; height: 14px; background: var(--obsidian);
+    border: 1px solid var(--border); border-radius: 2px; overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%; border-radius: 1px;
+    transition: width 0.6s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .bar-hp   { background: linear-gradient(90deg, var(--hp-red), #e74c3c); }
+  .bar-mp   { background: linear-gradient(90deg, var(--mp-blue), #3498db); }
+  .bar-xp   { background: linear-gradient(90deg, var(--xp-green), #2ecc71); }
+  .bar-label { min-width: 30px; color: var(--text-dim); font-size: 0.75rem; }
+  .bar-val   { min-width: 80px; text-align: right; color: var(--text); font-size: 0.75rem; }
+
+  .controls-row { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1rem; }
+
+  /* ── COMMAND TABLE ── */
+  .cmd-table { width: 100%; border-collapse: collapse; margin-bottom: 2rem; }
+  .cmd-table th {
+    text-align: left; padding: 0.7rem 1rem;
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.7rem; letter-spacing: 0.1em;
+    color: var(--gold-dim);
+    border-bottom: 1px solid var(--border-gold);
+    background: var(--slate-mid);
+  }
+  .cmd-table td {
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    font-size: 0.9rem;
+  }
+  .cmd-table tr:hover td { background: rgba(201,168,76,0.02); }
+  .cmd-table tr:last-child td { border-bottom: none; }
+
+  code {
+    font-family: 'Share Tech Mono', monospace;
+    background: rgba(201,168,76,0.08);
+    border: 1px solid var(--border-gold);
+    padding: 0.1em 0.4em; border-radius: 2px;
+    font-size: 0.85em; color: var(--gold-bright);
+  }
+
+  .access-admin  { color: var(--ember); font-family: 'Share Tech Mono', monospace; font-size: 0.75rem; }
+  .access-super  { color: #b44fef; font-family: 'Share Tech Mono', monospace; font-size: 0.75rem; }
+  .access-player { color: var(--teal); font-family: 'Share Tech Mono', monospace; font-size: 0.75rem; }
+
+  /* ── MARKET DIAGRAM ── */
+  .market-diagram { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.2rem; }
+  .market-tier {
+    border: 1px solid var(--border);
+    border-radius: 4px; padding: 1.4rem;
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .market-tier.player { --accent: var(--teal); border-color: var(--teal-dim); }
+  .market-tier.merchant { --accent: var(--gold); border-color: var(--gold-dim); }
+  .market-tier.black { --accent: #8888cc; border-color: #333366; }
+  .market-tier::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: var(--accent);
+  }
+  .market-tier-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+  .market-tier-name {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.9rem; color: var(--accent);
+    margin-bottom: 0.8rem;
+  }
+  .market-tier-rows { text-align: left; }
+  .market-row { display: flex; justify-content: space-between; padding: 0.25rem 0; font-size: 0.83rem; }
+  .market-row-label { color: var(--text-dim); }
+  .market-row-val { font-family: 'Share Tech Mono', monospace; color: var(--text); }
+
+  /* ── SCHEMA BLOCK ── */
+  .schema-block {
+    background: var(--obsidian);
+    border: 1px solid var(--border);
+    border-radius: 4px; padding: 1.5rem;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.78rem; line-height: 1.9;
+    overflow-x: auto; margin-bottom: 1.5rem;
+    position: relative;
+  }
+  .schema-block .kw  { color: #569cd6; }
+  .schema-block .type { color: #4ec9b0; }
+  .schema-block .cmt  { color: #6a9955; }
+  .schema-block .str  { color: #ce9178; }
+  .schema-block .col  { color: var(--gold-bright); }
+
+  /* ── MODULE FLOW ── */
+  .flow { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 1.5rem 0; }
+  .flow-box {
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--border-gold);
+    background: var(--slate-mid);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.78rem; color: var(--gold-dim);
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+  .flow-box:hover { border-color: var(--gold); color: var(--gold); }
+  .flow-arrow { color: var(--gold-dim); font-size: 1.2rem; }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--void); }
+  ::-webkit-scrollbar-thumb { background: var(--border-gold); border-radius: 3px; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 700px) {
+    .market-diagram { grid-template-columns: 1fr; }
+    .denom-row      { grid-template-columns: repeat(2,1fr); }
+    .card-grid      { grid-template-columns: 1fr; }
+    .race-grid      { grid-template-columns: repeat(2,1fr); }
+    nav .nav-btn    { padding: 1rem 0.9rem; font-size: 0.65rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Stars -->
+<div class="stars" id="stars"></div>
+
+<div class="wrapper">
+
+<!-- HERO -->
+<section class="hero">
+  <div class="rune-circle">
+    <div class="rune-inner">⚔️</div>
+  </div>
+  <h1 class="hero-title">Chronicle Legends</h1>
+  <p class="hero-subtitle">Telegram MMORPG · Developer Bible · v1.0</p>
+  <p class="hero-desc">
+    A service-oriented, production-grade Telegram MMORPG bot with a full currency engine,
+    racial system, three-tier marketplace, global boss raids, and deep admin controls.
+  </p>
+  <div class="badge-row">
+    <span class="badge">PostgreSQL</span>
+    <span class="badge">Python 3.11+</span>
+    <span class="badge">asyncpg</span>
+    <span class="badge">python-telegram-bot</span>
+    <span class="badge">BigInt Currency</span>
+    <span class="badge">Service-Oriented</span>
+  </div>
+</section>
+
+<!-- NAV -->
+<nav>
+  <button class="nav-btn active" onclick="showSection('overview', this)">Overview</button>
+  <button class="nav-btn" onclick="showSection('currency', this)">Currency</button>
+  <button class="nav-btn" onclick="showSection('races', this)">Races</button>
+  <button class="nav-btn" onclick="showSection('market', this)">Markets</button>
+  <button class="nav-btn" onclick="showSection('admin', this)">Admin</button>
+  <button class="nav-btn" onclick="showSection('combat', this)">Combat</button>
+  <button class="nav-btn" onclick="showSection('schema', this)">Schema</button>
+  <button class="nav-btn" onclick="showSection('commands', this)">Commands</button>
+</nav>
+
+<main>
+
+<!-- ══════════════ OVERVIEW ══════════════ -->
+<section class="section active" id="overview">
+  <div class="section-header">
+    <span class="section-icon">🗺️</span>
+    <div>
+      <div class="section-title">System Overview</div>
+      <div class="section-desc">Architecture, modules, and data flow</div>
+    </div>
+  </div>
+
+  <div class="card-grid">
+    <div class="card" style="--card-accent: var(--gold)">
+      <div class="card-title">💾 database.py</div>
+      <div class="card-body">Async PostgreSQL via asyncpg. Connection pool singleton, typed repository pattern, atomic transaction helpers, and a Services locator bootstrapped at startup.</div>
+      <span class="card-tag">Foundation Layer</span>
+    </div>
+    <div class="card" style="--card-accent: var(--teal)">
+      <div class="card-title">💰 economy.py</div>
+      <div class="card-body">Immutable Currency value object. All math in copper (int). Hierarchical denominations, tax helpers, death penalty, status bar renderer, parse_currency() for user input.</div>
+      <span class="card-tag">Core Engine</span>
+    </div>
+    <div class="card" style="--card-accent: var(--ember)">
+      <div class="card-title">🧬 races.py</div>
+      <div class="card-body">8 race definitions (Human → Fae). Immutable dataclasses with stat modifiers, racial passives, and PassiveRegistry hooks for combat and crafting events.</div>
+      <span class="card-tag">Character System</span>
+    </div>
+    <div class="card" style="--card-accent: #8888cc">
+      <div class="card-title">⚔️ combat.py</div>
+      <div class="card-body">Turn-based combat engine. Damage formulas, status effects (poison, stun, burn, bleed), monster ability system, CombatSession state machine, loot rolling.</div>
+      <span class="card-tag">Gameplay</span>
+    </div>
+    <div class="card" style="--card-accent: var(--gold)">
+      <div class="card-title">🎒 inventory.py</div>
+      <div class="card-body">Item instances with UUID. Equip/unequip with slot validation, weight limits, durability, bank deposit/withdraw. Rarity-based sell values.</div>
+      <span class="card-tag">Gameplay</span>
+    </div>
+    <div class="card" style="--card-accent: var(--teal)">
+      <div class="card-title">🏪 market.py</div>
+      <div class="card-body">Three-tier economy: Player Market (5% tax), Merchant NPC (55% value), Black Market (40%, interception risk, LVL 10+ access).</div>
+      <span class="card-tag">Economy</span>
+    </div>
+    <div class="card" style="--card-accent: var(--ember)">
+      <div class="card-title">👑 boss.py</div>
+      <div class="card-body">Global raid lifecycle: auto-spawn scheduler, shared HP pool, enrage timer at 20% HP, pro-rata copper+XP distribution, per-player loot rolls, defeat announcements.</div>
+      <span class="card-tag">End-Game</span>
+    </div>
+    <div class="card" style="--card-accent: #aa66cc">
+      <div class="card-title">🔨 admin.py</div>
+      <div class="card-body">SuperUser middleware decorator. Ban/unban, give/take currency to anyone (including self), set balance, set stats, create monsters with photo upload, server_stats dashboard.</div>
+      <span class="card-tag">Administration</span>
+    </div>
+    <div class="card" style="--card-accent: var(--gold)">
+      <div class="card-title">⚒️ crafting.py</div>
+      <div class="card-body">Recipe-based system. Ingredient validation, RNG success roll, Dwarf racial bonus (+20%), copper cost, full audit trail in crafting_queue table.</div>
+      <span class="card-tag">Gameplay</span>
+    </div>
+    <div class="card" style="--card-accent: var(--teal)">
+      <div class="card-title">🏰 guild.py</div>
+      <div class="card-body">Player-run guilds with tags, vault banking, ranked membership (recruit → leader), XP boost perks (up to +12%), market discounts.</div>
+      <span class="card-tag">Social</span>
+    </div>
+    <div class="card" style="--card-accent: var(--ember)">
+      <div class="card-title">🤖 bot.py</div>
+      <div class="card-body">Main Telegram entrypoint. All command handlers wired, ConversationHandler for multi-step monster creation, status bar appended to every response.</div>
+      <span class="card-tag">Entry Point</span>
+    </div>
+  </div>
+
+  <div class="section-header" style="margin-top:3rem">
+    <span class="section-icon">🔀</span>
+    <div><div class="section-title">Data Flow</div></div>
+  </div>
+  <div class="flow">
+    <div class="flow-box">Telegram Update</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box">bot.py Handler</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box">Admin Middleware</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box">Service Layer</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box">database.py Repo</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box">PostgreSQL</div>
+  </div>
+  <div class="flow">
+    <div class="flow-box">PostgreSQL</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box">Typed Record</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box">economy.py / races.py</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box">Formatted String + Status Bar</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box">Telegram Message</div>
+  </div>
+</section>
+
+<!-- ══════════════ CURRENCY ══════════════ -->
+<section class="section" id="currency">
+  <div class="section-header">
+    <span class="section-icon">💰</span>
+    <div>
+      <div class="section-title">Currency Engine</div>
+      <div class="section-desc">BigInt copper backbone — zero float errors</div>
+    </div>
+  </div>
+
+  <div class="denom-row">
+    <div class="denom-box">
+      <div class="denom-icon">🪙</div>
+      <div class="denom-name">Copper</div>
+      <div class="denom-val">Base Unit<br>= 1c</div>
+    </div>
+    <div class="denom-box" style="border-color:var(--border-gold)">
+      <div class="denom-icon">🥈</div>
+      <div class="denom-name">Silver</div>
+      <div class="denom-val">100 Copper<br>= 1s</div>
+    </div>
+    <div class="denom-box" style="border-color:var(--gold-dim)">
+      <div class="denom-icon">🥇</div>
+      <div class="denom-name">Gold</div>
+      <div class="denom-val">100 Silver<br>= 1g (10,000c)</div>
+    </div>
+    <div class="denom-box" style="border-color:var(--teal-dim)">
+      <div class="denom-icon">💎</div>
+      <div class="denom-name">Platinum</div>
+      <div class="denom-val">100 Gold<br>= 1p (1,000,000c)</div>
+    </div>
+  </div>
+
+  <div class="currency-demo" style="margin-top:1.5rem">
+    <h3 style="font-family:'Cinzel Decorative',serif;color:var(--gold);font-size:1rem;margin-bottom:1rem;">
+      Live Currency Calculator
+    </h3>
+    <div class="currency-input">
+      <input type="number" id="copper-in" placeholder="Enter copper amount (e.g. 1053075)" min="0">
+      <button class="btn" onclick="calcCurrency()">Convert</button>
+      <button class="btn btn-ember" onclick="randomCurrency()">Random</button>
+    </div>
+    <div class="currency-result" id="currency-out">Enter a copper amount above to see the breakdown.</div>
+  </div>
+
+  <div class="card-grid">
+    <div class="card" style="--card-accent:var(--teal)">
+      <div class="card-title">🛡️ Death Penalty</div>
+      <div class="card-body">On death, 10% of <em>wallet</em> copper is destroyed. Bank balance is always safe. Undead race reduces penalty by 50%. Penalty rate is configurable in <code>.env</code>.</div>
+    </div>
+    <div class="card" style="--card-accent:var(--ember)">
+      <div class="card-title">🏦 Bank Safety</div>
+      <div class="card-body">Players can deposit any amount to the bank. Bank balance survives all death penalties, dungeon wipes, and PvP loss. Guild vault also immune.</div>
+    </div>
+    <div class="card" style="--card-accent:var(--gold)">
+      <div class="card-title">📊 Inflation Control</div>
+      <div class="card-body">Currency sinks include: market tax (5%), crafting copper costs, merchant purchases, guild creation fee (50g). <code>/server_stats</code> shows total supply.</div>
+    </div>
+  </div>
+
+  <div class="section-header" style="margin-top:2.5rem">
+    <span class="section-icon">📊</span>
+    <div><div class="section-title">Status Bar</div></div>
+  </div>
+
+  <div class="status-demo">
+    <div class="bar-row">
+      <span class="bar-label">❤️</span>
+      <div class="bar-track"><div class="bar-fill bar-hp" id="hp-bar" style="width:80%"></div></div>
+      <span class="bar-val" id="hp-val">80 / 100</span>
+    </div>
+    <div class="bar-row">
+      <span class="bar-label">💧</span>
+      <div class="bar-track"><div class="bar-fill bar-mp" id="mp-bar" style="width:60%"></div></div>
+      <span class="bar-val" id="mp-val">60 / 100</span>
+    </div>
+    <div class="bar-row">
+      <span class="bar-label">✨</span>
+      <div class="bar-track"><div class="bar-fill bar-xp" id="xp-bar" style="width:45%"></div></div>
+      <span class="bar-val" id="xp-val">450 / 1000</span>
+    </div>
+  </div>
+  <div class="controls-row">
+    <button class="btn" onclick="adjustBar('hp',-10)">Take Damage</button>
+    <button class="btn" onclick="adjustBar('hp',20)">Heal</button>
+    <button class="btn btn-ember" onclick="adjustBar('mp',-15)">Cast Spell</button>
+    <button class="btn" onclick="adjustBar('mp',30)">Rest</button>
+    <button class="btn" onclick="adjustBar('xp',50)">+XP</button>
+    <button class="btn" onclick="resetBars()">Reset</button>
+  </div>
+</section>
+
+<!-- ══════════════ RACES ══════════════ -->
+<section class="section" id="races">
+  <div class="section-header">
+    <span class="section-icon">🧬</span>
+    <div>
+      <div class="section-title">Race System</div>
+      <div class="section-desc">8 playable races — each with unique passives</div>
+    </div>
+  </div>
+
+  <div class="race-grid" id="race-grid"></div>
+  <div class="race-detail" id="race-detail"></div>
+</section>
+
+<!-- ══════════════ MARKET ══════════════ -->
+<section class="section" id="market">
+  <div class="section-header">
+    <span class="section-icon">🏪</span>
+    <div>
+      <div class="section-title">Three-Tier Market</div>
+      <div class="section-desc">Player, Merchant, and Black Market — each with unique economics</div>
+    </div>
+  </div>
+
+  <div class="market-diagram">
+    <div class="market-tier player">
+      <div class="market-tier-icon">🏪</div>
+      <div class="market-tier-name">Player Market</div>
+      <div class="market-tier-rows">
+        <div class="market-row"><span class="market-row-label">Tax</span><span class="market-row-val">5%</span></div>
+        <div class="market-row"><span class="market-row-label">Payout</span><span class="market-row-val">95% of price</span></div>
+        <div class="market-row"><span class="market-row-label">Duration</span><span class="market-row-val">7 days</span></div>
+        <div class="market-row"><span class="market-row-label">Access</span><span class="market-row-val">All players</span></div>
+        <div class="market-row"><span class="market-row-label">Search</span><span class="market-row-val">✅ Yes</span></div>
+        <div class="market-row"><span class="market-row-label">Records</span><span class="market-row-val">✅ Full ledger</span></div>
+      </div>
+    </div>
+    <div class="market-tier merchant">
+      <div class="market-tier-icon">🛒</div>
+      <div class="market-tier-name">Merchant NPC</div>
+      <div class="market-tier-rows">
+        <div class="market-row"><span class="market-row-label">Sell rate</span><span class="market-row-val">55% base value</span></div>
+        <div class="market-row"><span class="market-row-label">Buy rate</span><span class="market-row-val">120% base value</span></div>
+        <div class="market-row"><span class="market-row-label">Wait</span><span class="market-row-val">Instant</span></div>
+        <div class="market-row"><span class="market-row-label">Stock</span><span class="market-row-val">Always available</span></div>
+        <div class="market-row"><span class="market-row-label">Tax</span><span class="market-row-val">None</span></div>
+        <div class="market-row"><span class="market-row-label">Items sink</span><span class="market-row-val">✅ Deflationary</span></div>
+      </div>
+    </div>
+    <div class="market-tier black">
+      <div class="market-tier-icon">🌑</div>
+      <div class="market-tier-name">Black Market</div>
+      <div class="market-tier-rows">
+        <div class="market-row"><span class="market-row-label">Sell rate</span><span class="market-row-val">40% base value</span></div>
+        <div class="market-row"><span class="market-row-label">Buy rate</span><span class="market-row-val">85% base value</span></div>
+        <div class="market-row"><span class="market-row-label">Tax</span><span class="market-row-val">None</span></div>
+        <div class="market-row"><span class="market-row-label">Access</span><span class="market-row-val">LVL 10+ or Pass</span></div>
+        <div class="market-row"><span class="market-row-label">Intercept</span><span class="market-row-val">5% chance</span></div>
+        <div class="market-row"><span class="market-row-label">Records</span><span class="market-row-val">Shadow ledger</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-grid" style="margin-top:1.5rem">
+    <div class="card" style="--card-accent:var(--ember)">
+      <div class="card-title">🚨 Interception Risk</div>
+      <div class="card-body">5% chance per Black Market sell transaction. If triggered: item is confiscated AND a fine of 2× base value is deducted from wallet. Cannot be insured.</div>
+    </div>
+    <div class="card" style="--card-accent:var(--teal)">
+      <div class="card-title">🌑 Rare Stock</div>
+      <div class="card-body">Admins seed special items to the Black Market via <code>/admin seed_bm [item_id]</code>. These items never appear in the normal player market or merchant shop.</div>
+    </div>
+    <div class="card" style="--card-accent:var(--gold)">
+      <div class="card-title">📦 Item Sinks</div>
+      <div class="card-body">Items sold to merchant NPC are permanently destroyed. This creates deflationary pressure, preventing economy hyperinflation from loot drops.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ ADMIN ══════════════ -->
+<section class="section" id="admin">
+  <div class="section-header">
+    <span class="section-icon">🔨</span>
+    <div>
+      <div class="section-title">Admin Control Panel</div>
+      <div class="section-desc">Full server and economy control</div>
+    </div>
+  </div>
+
+  <div class="card-grid">
+    <div class="card" style="--card-accent:var(--ember)">
+      <div class="card-title">💰 Currency Control</div>
+      <div class="card-body">
+        Admins can <strong>give currency to any player</strong> — including themselves — using <code>/give_currency me 1p</code> or <code>/give_currency [user_id] 50g</code>.<br><br>
+        <code>/take_currency</code> removes from wallet.<br>
+        <code>/set_balance</code> sets an exact amount.<br><br>
+        All transactions logged in the immutable ledger.
+      </div>
+    </div>
+    <div class="card" style="--card-accent:#aa66cc">
+      <div class="card-title">📊 Stat Control</div>
+      <div class="card-body">
+        <code>/set_stats [user_id] str:20 hp_max:500</code><br>
+        <code>/set_stats [user_id] +str:5</code> (additive)<br><br>
+        Valid stats: <code>str dex int vit wis luk hp_max mp_max hp_current mp_current</code><br><br>
+        <code>/set_level [user_id] [level]</code> — set any level 1–999.
+      </div>
+    </div>
+    <div class="card" style="--card-accent:var(--teal)">
+      <div class="card-title">🐉 Monster Creator</div>
+      <div class="card-body">
+        <code>/admin_create_monster</code> opens a 10-step guided form:<br><br>
+        Name → Description → Zone → Level → HP → ATK → DEF → SPD → XP/Copper → <strong>Photo Upload</strong> → Confirm<br><br>
+        Photo is stored as Telegram <code>file_id</code>. Monster is immediately available for spawning.
+      </div>
+    </div>
+    <div class="card" style="--card-accent:var(--gold)">
+      <div class="card-title">📈 Server Stats</div>
+      <div class="card-body">
+        <code>/server_stats</code> shows:<br>
+        • Active players (1h / 24h)<br>
+        • Total currency supply (inflation check)<br>
+        • Wallet vs bank distribution<br>
+        • 24h market volume<br>
+        • Top 5 richest players
+      </div>
+    </div>
+  </div>
+
+  <div class="section-header" style="margin-top:2.5rem">
+    <span class="section-icon">🛡️</span>
+    <div><div class="section-title">Middleware Architecture</div></div>
+  </div>
+  <div class="flow">
+    <div class="flow-box">Command Received</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box">@require_admin decorator</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box">DB lookup: is_admin / is_superadmin</div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box">✅ Allow or 🚫 Block</div>
+  </div>
+  <p style="color:var(--text-dim);font-size:0.9rem;margin-top:0.8rem;">
+    <code>@require_admin</code> — allows both admins and superadmins.<br>
+    <code>@require_superadmin</code> — superadmin only (player resets, grant superadmin, etc.).<br>
+    Promotion is done directly in PostgreSQL: <code>UPDATE users SET is_admin=TRUE WHERE id=...</code>
+  </p>
+</section>
+
+<!-- ══════════════ COMBAT ══════════════ -->
+<section class="section" id="combat">
+  <div class="section-header">
+    <span class="section-icon">⚔️</span>
+    <div>
+      <div class="section-title">Combat Engine</div>
+      <div class="section-desc">Turn-based, stat-driven, passive-aware</div>
+    </div>
+  </div>
+
+  <div class="card-grid">
+    <div class="card" style="--card-accent:var(--ember)">
+      <div class="card-title">🗡️ Damage Formula</div>
+      <div class="card-body">
+        <code>base = ATK + STR×1.5</code><br>
+        <code>× variance (0.9–1.1)</code><br>
+        <code>× (1 - DEF/(DEF+100))</code>  ← diminishing returns<br>
+        <code>× (1 - phys_resistance)</code><br>
+        <code>× 1.75</code> if critical hit<br><br>
+        Crit chance: <code>5% + LUK×0.2%</code>, max 75%
+      </div>
+    </div>
+    <div class="card" style="--card-accent:var(--teal)">
+      <div class="card-title">💨 Dodge Formula</div>
+      <div class="card-body">
+        <code>chance = 3% + DEX×0.3% + SPD_diff×0.1%</code><br>
+        Capped at 60%.<br><br>
+        Racial passives can add flat dodge chance:<br>
+        Fae Phase Shift: +20% vs direct attacks<br>
+        Elf Forest Step: +25% vs ranged attacks
+      </div>
+    </div>
+    <div class="card" style="--card-accent:#aa66cc">
+      <div class="card-title">☠️ Status Effects</div>
+      <div class="card-body">
+        <strong>Poison</strong> — DoT, 5 dmg×stacks/turn<br>
+        <strong>Burn</strong> — DoT + reduced defense<br>
+        <strong>Bleed</strong> — DoT scales with missing HP<br>
+        <strong>Stun / Freeze</strong> — Skip turn<br>
+        <strong>Berserk</strong> — +50% ATK, –30% DEF<br><br>
+        Max 5 stacks per effect. Duration tracked per-stack.
+      </div>
+    </div>
+    <div class="card" style="--card-accent:var(--gold)">
+      <div class="card-title">🔴 Boss Enrage</div>
+      <div class="card-body">
+        At 20% HP, boss enters enrage state:<br>
+        • ATK multiplied by ×1.75<br>
+        • Every attack retaliates against the attacker<br>
+        • Announces to all players in raid channel<br><br>
+        Designed to create urgency in the final phase.
+      </div>
+    </div>
+    <div class="card" style="--card-accent:var(--ember)">
+      <div class="card-title">🏆 Boss Rewards</div>
+      <div class="card-body">
+        Total copper pool divided pro-rata:<br>
+        <code>reward = pool × (your_damage / total_damage)</code><br><br>
+        XP also distributed by damage share.<br>
+        Loot rolled individually per participant.<br>
+        All recorded in <code>raid_participants</code> table.
+      </div>
+    </div>
+    <div class="card" style="--card-accent:var(--teal)">
+      <div class="card-title">💀 Death System</div>
+      <div class="card-body">
+        On death: 10% wallet copper destroyed.<br>
+        Bank copper always safe.<br>
+        Undead racial passive: –50% penalty rate.<br>
+        Dwarf "Stone Skin": survive one lethal blow at 1 HP per dungeon.<br>
+        Death logged to <code>users.deaths</code>.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ SCHEMA ══════════════ -->
+<section class="section" id="schema">
+  <div class="section-header">
+    <span class="section-icon">🗄️</span>
+    <div>
+      <div class="section-title">Database Schema</div>
+      <div class="section-desc">16 tables — migration-ready with foreign keys</div>
+    </div>
+  </div>
+
+  <div class="card-grid">
+    <div class="card" style="--card-accent:var(--gold)">
+      <div class="card-title">Core Tables</div>
+      <div class="card-body">
+        <code>users</code> — all player data, wallet/bank in copper<br>
+        <code>guilds</code> — guild vault, perks, max_members<br>
+        <code>guild_members</code> — rank, contribution tracking<br>
+        <code>item_definitions</code> — master item catalog (JSONB stats)<br>
+        <code>inventory_items</code> — UUID per-player item instances
+      </div>
+    </div>
+    <div class="card" style="--card-accent:var(--teal)">
+      <div class="card-title">Economy Tables</div>
+      <div class="card-body">
+        <code>transactions</code> — immutable append-only ledger<br>
+        <code>market_listings</code> — player market with tax<br>
+        <code>crafting_recipes</code> — ingredient + success_rate<br>
+        <code>crafting_queue</code> — RNG audit trail
+      </div>
+    </div>
+    <div class="card" style="--card-accent:var(--ember)">
+      <div class="card-title">Raid Tables</div>
+      <div class="card-body">
+        <code>boss_definitions</code> — boss templates + loot tables<br>
+        <code>monster_definitions</code> — admin-created monsters + photo<br>
+        <code>boss_raids</code> — live raid instances<br>
+        <code>raid_participants</code> — damage + reward tracking
+      </div>
+    </div>
+    <div class="card" style="--card-accent:#aa66cc">
+      <div class="card-title">Future-Ready Tables</div>
+      <div class="card-body">
+        <code>skill_definitions</code> + <code>user_skills</code><br>
+        <code>mount_definitions</code> + <code>user_mounts</code><br>
+        <code>pet_definitions</code> + <code>user_pets</code><br>
+        All reference <code>users.id</code> — no breaking changes needed.
+      </div>
+    </div>
+  </div>
+
+  <div class="schema-block">
+<span class="cmt">-- Key table: users (all currency in copper BIGINT)</span>
+<span class="kw">CREATE TABLE</span> <span class="col">users</span> (
+  <span class="col">id</span>              <span class="type">BIGINT PRIMARY KEY</span>,   <span class="cmt">-- Telegram user_id</span>
+  <span class="col">race</span>            <span class="type">race_type</span> <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> <span class="str">'human'</span>,
+  <span class="col">level</span>           <span class="type">INT</span> <span class="kw">NOT NULL DEFAULT</span> 1,
+  <span class="col">wallet_copper</span>   <span class="type">BIGINT</span> <span class="kw">NOT NULL DEFAULT</span> 0 <span class="kw">CHECK</span> (wallet_copper >= 0),
+  <span class="col">bank_copper</span>     <span class="type">BIGINT</span> <span class="kw">NOT NULL DEFAULT</span> 0 <span class="kw">CHECK</span> (bank_copper >= 0),
+  <span class="col">stat_str</span>        <span class="type">INT</span> <span class="kw">NOT NULL DEFAULT</span> 10,
+  <span class="col">stat_dex</span>        <span class="type">INT</span> <span class="kw">NOT NULL DEFAULT</span> 10,
+  <span class="col">extra_data</span>      <span class="type">JSONB</span> <span class="kw">NOT NULL DEFAULT</span> <span class="str">'{}'</span>  <span class="cmt">-- extensible</span>
+);
+
+<span class="cmt">-- Monster with photo support</span>
+<span class="kw">CREATE TABLE</span> <span class="col">monster_definitions</span> (
+  <span class="col">id</span>              <span class="type">SERIAL PRIMARY KEY</span>,
+  <span class="col">photo_file_id</span>   <span class="type">TEXT</span>,   <span class="cmt">-- Telegram file_id from admin upload</span>
+  <span class="col">abilities</span>       <span class="type">JSONB</span> <span class="kw">NOT NULL DEFAULT</span> <span class="str">'[]'</span>,
+  <span class="col">loot_table</span>      <span class="type">JSONB</span> <span class="kw">NOT NULL DEFAULT</span> <span class="str">'[]'</span>,
+  <span class="col">created_by</span>      <span class="type">BIGINT</span> <span class="kw">REFERENCES</span> <span class="col">users</span>(id)
+);
+
+<span class="cmt">-- Immutable ledger (append-only!)</span>
+<span class="kw">CREATE TABLE</span> <span class="col">transactions</span> (
+  <span class="col">id</span>              <span class="type">BIGSERIAL PRIMARY KEY</span>,
+  <span class="col">tx_type</span>         <span class="type">transaction_type</span> <span class="kw">NOT NULL</span>,
+  <span class="col">amount_copper</span>   <span class="type">BIGINT</span> <span class="kw">NOT NULL DEFAULT</span> 0,
+  <span class="col">from_balance_after</span> <span class="type">BIGINT</span>,  <span class="cmt">-- snapshot for audit</span>
+  <span class="col">created_at</span>      <span class="type">TIMESTAMPTZ</span> <span class="kw">NOT NULL DEFAULT</span> NOW()
+);
+  </div>
+</section>
+
+<!-- ══════════════ COMMANDS ══════════════ -->
+<section class="section" id="commands">
+  <div class="section-header">
+    <span class="section-icon">📋</span>
+    <div>
+      <div class="section-title">Command Reference</div>
+      <div class="section-desc">All bot commands — player and admin</div>
+    </div>
+  </div>
+
+  <table class="cmd-table">
+    <thead>
+      <tr>
+        <th>Command</th>
+        <th>Description</th>
+        <th>Access</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><code>/start</code></td><td>Create character or login</td><td class="access-player">All</td></tr>
+      <tr><td><code>/create [race]</code></td><td>Set race at creation</td><td class="access-player">All</td></tr>
+      <tr><td><code>/profile</code></td><td>View stats, gear, wallet</td><td class="access-player">All</td></tr>
+      <tr><td><code>/inventory</code></td><td>View equipped + bag items</td><td class="access-player">All</td></tr>
+      <tr><td><code>/bank deposit/withdraw [amt]</code></td><td>Move currency to/from safe storage</td><td class="access-player">All</td></tr>
+      <tr><td><code>/bank store/retrieve [uid]</code></td><td>Bank items for safety</td><td class="access-player">All</td></tr>
+      <tr><td><code>/market</code></td><td>Browse player listings</td><td class="access-player">All</td></tr>
+      <tr><td><code>/market sell [uid] [price]</code></td><td>List item for sale (5% tax)</td><td class="access-player">All</td></tr>
+      <tr><td><code>/market buy [id]</code></td><td>Purchase a listing</td><td class="access-player">All</td></tr>
+      <tr><td><code>/merchant sell/buy</code></td><td>Instant NPC trades (55% / 120%)</td><td class="access-player">All</td></tr>
+      <tr><td><code>/bm</code> or <code>/blackmarket</code></td><td>Browse or sell at black market (40%, LVL10+)</td><td class="access-player">All</td></tr>
+      <tr><td><code>/guild create [name] [TAG]</code></td><td>Found a guild (costs 50g)</td><td class="access-player">All</td></tr>
+      <tr><td><code>/guild deposit/withdraw [amt]</code></td><td>Guild vault management</td><td class="access-player">All</td></tr>
+      <tr><td><code>/craft list</code></td><td>View available recipes</td><td class="access-player">All</td></tr>
+      <tr><td><code>/craft [recipe_id]</code></td><td>Craft an item (RNG roll)</td><td class="access-player">All</td></tr>
+      <tr><td><code>/raid_status</code></td><td>View active boss raid</td><td class="access-player">All</td></tr>
+      <tr><td><code>/raid_attack</code></td><td>Deal damage to active boss</td><td class="access-player">All</td></tr>
+      <tr><td colspan="3" style="color:var(--text-dim);font-size:0.8rem;padding:0.8rem 1rem">── Admin Commands ──</td></tr>
+      <tr><td><code>/ban [uid] [reason]</code></td><td>Ban a player</td><td class="access-admin">Admin</td></tr>
+      <tr><td><code>/unban [uid]</code></td><td>Unban a player</td><td class="access-admin">Admin</td></tr>
+      <tr><td><code>/give_item [uid] [def_id] [qty]</code></td><td>Give items to any player</td><td class="access-admin">Admin</td></tr>
+      <tr><td><code>/give_currency [uid|me] [amount]</code></td><td>Give currency to anyone (incl. self)</td><td class="access-admin">Admin</td></tr>
+      <tr><td><code>/take_currency [uid] [amount]</code></td><td>Remove currency from player</td><td class="access-admin">Admin</td></tr>
+      <tr><td><code>/set_balance [uid] [amount]</code></td><td>Set exact wallet amount</td><td class="access-admin">Admin</td></tr>
+      <tr><td><code>/set_stats [uid] str:20 dex:10</code></td><td>Set / add player stats</td><td class="access-admin">Admin</td></tr>
+      <tr><td><code>/set_level [uid] [level]</code></td><td>Set player level directly</td><td class="access-admin">Admin</td></tr>
+      <tr><td><code>/admin_create_monster</code></td><td>Guided monster creation with photo</td><td class="access-admin">Admin</td></tr>
+      <tr><td><code>/spawn_boss [id]</code></td><td>Force-spawn a boss raid</td><td class="access-admin">Admin</td></tr>
+      <tr><td><code>/server_stats</code></td><td>Economy + player analytics</td><td class="access-admin">Admin</td></tr>
+      <tr><td><code>/reset_player [uid] confirm</code></td><td>Full character wipe</td><td class="access-super">SuperAdmin</td></tr>
+    </tbody>
+  </table>
+</section>
+
+</main>
+</div>
+
+<script>
+// ── Stars ──
+const starsContainer = document.getElementById('stars');
+for (let i = 0; i < 120; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  s.style.cssText = `
+    left: ${Math.random()*100}%;
+    top: ${Math.random()*100}%;
+    --d: ${2 + Math.random()*6}s;
+    --delay: ${Math.random()*8}s;
+    --op: ${0.2 + Math.random()*0.5};
+    --sc: ${1 + Math.random()};
+  `;
+  starsContainer.appendChild(s);
+}
+
+// ── Navigation ──
+function showSection(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── Currency Calculator ──
+function formatCurrency(copper) {
+  const PLAT = 1000000, GOLD = 10000, SILV = 100;
+  const p = Math.floor(copper / PLAT); copper %= PLAT;
+  const g = Math.floor(copper / GOLD); copper %= GOLD;
+  const s = Math.floor(copper / SILV); copper %= SILV;
+  const c = copper;
+  const parts = [];
+  if (p) parts.push(`${p.toLocaleString()}p`);
+  if (g) parts.push(`${g.toLocaleString()}g`);
+  if (s) parts.push(`${s.toLocaleString()}s`);
+  if (c || !parts.length) parts.push(`${c.toLocaleString()}c`);
+  return {
+    display: parts.join(' '),
+    p, g, s, c,
+    total: p * 1000000 + g * 10000 + s * 100 + c
+  };
+}
+
+function calcCurrency() {
+  const val = parseInt(document.getElementById('copper-in').value) || 0;
+  if (val < 0) return;
+  const f = formatCurrency(val);
+  const tax     = formatCurrency(Math.floor(val * 0.05));
+  const death   = formatCurrency(Math.floor(val * 0.10));
+  const merch   = formatCurrency(Math.floor(val * 0.55));
+  const bm      = formatCurrency(Math.floor(val * 0.40));
+
+  document.getElementById('currency-out').textContent =
+`Input:        ${val.toLocaleString()} copper
+
+Breakdown:
+  Platinum: ${f.p.toLocaleString()}
+  Gold:     ${f.g.toLocaleString()}
+  Silver:   ${f.s.toLocaleString()}
+  Copper:   ${f.c.toLocaleString()}
+
+  Display:  ${f.display}
+
+Economy Impact:
+  Market tax (5%):        − ${tax.display}
+  Death penalty (10%):    − ${death.display}
+  Merchant buy (55%):       ${merch.display}
+  Black market (40%):       ${bm.display}`;
+}
+
+function randomCurrency() {
+  const val = Math.floor(Math.random() * 5000000);
+  document.getElementById('copper-in').value = val;
+  calcCurrency();
+}
+
+// ── Status Bars ──
+const barState = { hp: {cur:80,max:100}, mp: {cur:60,max:100}, xp: {cur:450,max:1000} };
+
+function updateBars() {
+  for (const [key, s] of Object.entries(barState)) {
+    const pct = Math.max(0, Math.min(100, (s.cur / s.max) * 100));
+    document.getElementById(`${key}-bar`).style.width = pct + '%';
+    document.getElementById(`${key}-val`).textContent =
+      key === 'xp' ? `${s.cur} / ${s.max}` : `${s.cur} / ${s.max}`;
+  }
+}
+
+function adjustBar(key, delta) {
+  const s = barState[key];
+  s.cur = Math.max(0, Math.min(s.max, s.cur + delta));
+  updateBars();
+}
+
+function resetBars() {
+  barState.hp = {cur:80,max:100};
+  barState.mp = {cur:60,max:100};
+  barState.xp = {cur:450,max:1000};
+  updateBars();
+}
+
+// ── Races ──
+const races = [
+  { key:'human',      icon:'🧑', name:'Human',      lore:'Adaptable and resourceful. Gain 10% bonus XP.',
+    mods:{STR:+1,DEX:+1,INT:+1,VIT:+1,WIS:+1,LUK:+1},
+    passives:['Versatile: +10% XP from all sources','Diplomacy: Shop prices –5%'],
+    bonuses:['×1.10 XP Gain','Starts in Human Capital'] },
+  { key:'elf',        icon:'🧝', name:'High Elf',    lore:'Ancient mages. +15% spell damage, +25% dodge vs ranged.',
+    mods:{STR:-1,DEX:+3,INT:+3,VIT:-1,WIS:+2,LUK:+1},
+    passives:['Arcane Affinity: +15% spell damage','Forest Step: 25% dodge vs ranged'],
+    bonuses:['+50 Max MP','Starts in Silver Forest'] },
+  { key:'orc',        icon:'👹', name:'Orc',         lore:'Born for battle. Grow stronger with every kill.',
+    mods:{STR:+4,DEX:-1,INT:-2,VIT:+3,WIS:-2,LUK:0},
+    passives:['Blood Fury: +2 STR per kill (max +10)','Thick Hide: –8% physical damage'],
+    bonuses:['+75 Max HP','Starts in Ironforge Wastes'] },
+  { key:'dwarf',      icon:'⛏️', name:'Dwarf',       lore:'Master craftsmen. Survive one killing blow per dungeon.',
+    mods:{STR:+2,DEX:-1,INT:0,VIT:+3,WIS:+1,LUK:+2},
+    passives:['Master Smith: +20% crafting success','Stone Skin: Survive lethal blow at 1 HP (1/dungeon)'],
+    bonuses:['+50 Max HP','Starts in Deepstone Mines'] },
+  { key:'halfling',   icon:'🧙', name:'Halfling',    lore:'The luckiest souls alive. +25% drop rate from all sources.',
+    mods:{STR:-2,DEX:+2,INT:+1,VIT:0,WIS:+1,LUK:+5},
+    passives:['Fortune\'s Favour: +25% drop rate','Nimble: 15% chance to avoid traps'],
+    bonuses:['×1.25 Drop Rate','Starts in The Burrows'] },
+  { key:'dragonborn', icon:'🐉', name:'Dragonborn',  lore:'Ancient dragon lineage. Breathe fire. Resist elements.',
+    mods:{STR:+3,DEX:0,INT:+2,VIT:+2,WIS:0,LUK:-1},
+    passives:['Draconic Breath: 150% STR fire AoE (3-turn CD)','Scale Armor: 10% fire & ice resist'],
+    bonuses:['+25 HP / +25 MP','Starts in Dragon Roost'] },
+  { key:'undead',     icon:'💀', name:'Undead',      lore:'Already dead — death penalty is halved. Heal from corpses.',
+    mods:{STR:+1,DEX:0,INT:+2,VIT:-2,WIS:+3,LUK:-3},
+    passives:['Undying: Death penalty –50%','Cannibalize: Restore 15% HP post-combat'],
+    bonuses:['Starts in Crypt of Shadows'] },
+  { key:'fae',        icon:'🧚', name:'Fae',         lore:'Phase through attacks. Tiny and elusive — hard to kill.',
+    mods:{STR:-3,DEX:+4,INT:+3,VIT:-2,WIS:+2,LUK:+4},
+    passives:['Phase Shift: 20% chance to phase through attacks','Fairy Dust: Self-heals +25% effective'],
+    bonuses:['+75 Max MP','×1.10 Drop Rate','Starts in Veil Crossing'] },
+];
+
+const raceGrid = document.getElementById('race-grid');
+const raceDetail = document.getElementById('race-detail');
+let selectedRace = null;
+
+races.forEach((race, i) => {
+  const card = document.createElement('div');
+  card.className = 'race-card';
+  card.innerHTML = `
+    <div class="race-icon">${race.icon}</div>
+    <div class="race-name">${race.name}</div>
+    <div class="race-stats">
+      ${Object.entries(race.mods).map(([k,v]) =>
+        `<span class="stat-chip ${v>0?'stat-pos':'stat-neg'}">${v>0?'+':''}${v} ${k}</span>`
+      ).join('')}
+    </div>
+  `;
+  card.onclick = () => selectRace(race, card);
+  raceGrid.appendChild(card);
+});
+
+function selectRace(race, card) {
+  document.querySelectorAll('.race-card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  raceDetail.classList.add('visible');
+  raceDetail.innerHTML = `
+    <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem;">
+      <span style="font-size:3rem">${race.icon}</span>
+      <div>
+        <div style="font-family:'Cinzel Decorative',serif;font-size:1.2rem;color:var(--gold)">${race.name}</div>
+        <div style="color:var(--text-dim);font-style:italic">${race.lore}</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
+      <div>
+        <div style="font-family:'Cinzel Decorative',serif;font-size:0.75rem;color:var(--gold-dim);letter-spacing:0.1em;margin-bottom:0.5rem">STAT MODIFIERS</div>
+        ${Object.entries(race.mods).map(([k,v])=>`
+          <div style="display:flex;justify-content:space-between;padding:0.2rem 0;border-bottom:1px solid var(--border)">
+            <span style="color:var(--text-dim)">${k}</span>
+            <span style="font-family:'Share Tech Mono',monospace;color:${v>0?'#6fcf97':v<0?'#e07070':'var(--text-dim)'}">${v>0?'+':''}${v}</span>
+          </div>`).join('')}
+      </div>
+      <div>
+        <div style="font-family:'Cinzel Decorative',serif;font-size:0.75rem;color:var(--gold-dim);letter-spacing:0.1em;margin-bottom:0.5rem">RACIAL PASSIVES</div>
+        ${race.passives.map(p=>`
+          <div style="padding:0.5rem 0;border-bottom:1px solid var(--border);font-size:0.9rem">
+            <span style="color:var(--gold)">✦</span> ${p}
+          </div>`).join('')}
+        <div style="margin-top:1rem;font-family:'Cinzel Decorative',serif;font-size:0.75rem;color:var(--gold-dim);letter-spacing:0.1em;margin-bottom:0.5rem">BONUSES</div>
+        ${race.bonuses.map(b=>`<div style="padding:0.25rem 0;color:var(--teal);font-size:0.85rem">• ${b}</div>`).join('')}
+      </div>
+    </div>
+  `;
+  raceDetail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+</script>
+</body>
+</html>
